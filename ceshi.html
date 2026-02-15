@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>前置玩家检测问卷</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        /* 前置说明页样式 */
+        .intro-page {
+            display: block; /* 默认显示前置页 */
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .intro-page h1 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .intro-page p {
+            color: #4a5568;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .start-btn {
+            background-color: #4299e1;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .start-btn:hover {
+            background-color: #3182ce;
+        }
+
+        /* 答题计分页样式（默认隐藏） */
+        .quiz-page {
+            display: none;
+        }
+
+        /* 多维度分数面板样式 */
+        .score-panel {
+            background-color: #e8f4f8;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .score-panel h2 {
+            color: #2d3748;
+            margin-bottom: 15px;
+        }
+
+        .score-items {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .score-item {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 1px 5px rgba(0,0,0,0.08);
+        }
+
+        .score-item h3 {
+            color: #4a5568;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .score-value {
+            font-size: 28px;
+            font-weight: bold;
+            transition: all 0.1s ease;
+        }
+
+        #scoreA { color: #e53e3e; }
+        #scoreB { color: #4299e1; }
+        #scoreC { color: #48bb78; }
+
+        .question {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .question h3 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .option {
+            margin: 10px 0;
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+        }
+
+        .option:hover {
+            background-color: #f7fafc;
+        }
+
+        .option.selected {
+            background-color: #e8f4f8;
+            border: 1px solid #4299e1;
+        }
+
+        .option input {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+        }
+
+        .score-desc {
+            margin-left: auto;
+            font-size: 12px;
+            color: #718096;
+            background: #f0f8fb;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        /* 结果展示样式 */
+        #resultBox {
+            display: none;
+            margin-top: 30px;
+            padding: 25px;
+            background: #fffaf0;
+            border: 2px dashed #ed8936;
+            border-radius: 12px;
+            line-height: 1.8;
+            color: #2d3748;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="intro-page" id="introPage">
+            <h1>欢迎参与，前置玩家检测</h1>
+            <p>白月小助手：“小骚货，欢迎来到白月；先做6题简单检测，帮你匹配最适合的堕落路线。诚实答哦～</p>
+            <p>积分从0起，检测完系统推荐，但最终选择权在你哦”</p>
+            <p>✅ 每道题选择不同的答案，会为不同维度增加对应的分数；</p>
+            <p>✅ 选择答案后会实时更新各维度总分，无需手动提交；</p>
+            <p>✅ 完成所有题目后，将自动生成你的专属匹配报告。</p>
+            <p>本次测验不会上传任何数据，请放心填写</p>
+            <button class="start-btn" onclick="enterQuizPage()">确认并开始测评</button>
+        </div>
+
+        <div class="quiz-page" id="quizPage">
+            <div class="score-panel">
+                <h2>当前实时分数</h2>
+                <div class="score-items">
+                    <div class="score-item">
+                        <h3>A（职场分）</h3>
+                        <div class="score-value" id="scoreA">0</div>
+                    </div>
+                    <div class="score-item">
+                        <h3>B（校园分）</h3>
+                        <div class="score-value" id="scoreB">0</div>
+                    </div>
+                    <div class="score-item">
+                        <h3>C（物化分）</h3>
+                        <div class="score-value" id="scoreC">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="questions-container">
+                <div class="question" id="q1_box">
+                    <h3>1. 你的现实身份？</h3>
+                    <div class="option">
+                        <input type="radio" name="q1" data-score-a="50" data-score-b="0" data-score-c="10" onchange="updateScores(this)"> 
+                        职场女白领/女经理/女总监（高压工作）
+                        <span class="score-desc">A+50 | B+0 | C+10</span>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q1" data-score-a="0" data-score-b="50" data-score-c="10" onchange="updateScores(this)"> 
+                        女大学生/女高中生（校园规则） 
+                        <span class="score-desc">A+0 | B+50 | C+10</span>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q1" data-score-a="10" data-score-b="10" data-score-c="50" onchange="updateScores(this)"> 
+                        自由职业/家庭主妇/资深玩家（追求深度玩法） 
+                        <span class="score-desc">A+10 | B+10 | C+50</span>
+                    </div>
+                </div>
+
+                <div class="question" id="q2_box">
+                    <h3>2. 你的最大压力来源？</h3>
+                    <div class="option">
+                        <input type="radio" name="q2" data-score-a="35" data-score-b="5" data-score-c="10" onchange="updateScores(this)"> 
+                        工作绩效/开会被训/维持女强人形象 
+                        <span class="score-desc">A+35 | B+5 | C+10</span>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q2" data-score-a="5" data-score-b="35" data-score-c="10" onchange="updateScores(this)"> 
+                        学习/考试/校规/宿舍检查/老师家长压力 
+                        <span class="score-desc">A+5 | B+35 | C+10</span>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q2" data-score-a="5" data-score-b="5" data-score-c="35" onchange="updateScores(this)"> 
+                        自我空虚/生活无聊/渴望被彻底控制/失权快感 
+                        <span class="score-desc">A+5 | B+5 | C+35</span>
+                    </div>
+                </div>
+
+                <div class="question" id="q3_box">
+                    <h3>3. 最想在白月获得什么？</h3>
+                    <div class="option">
+                        <input type="radio" name="q3" data-score-a="40" data-score-b="0" data-score-c="15" onchange="updateScores(this)"> 
+                        职场反差羞辱（白天西装女强，晚上反差婊） 
+                        <span class="score-desc">A+40 | B+0 | C+15</span>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q3" data-score-a="0" data-score-b="40" data-score-c="15" onchange="updateScores(this)"> 
+                        严苛校规调教（乖乖女变骚母狗，门禁打卡） 
+                        <span class="score-desc">A+0 | B+40 | C+15</span>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q3" data-score-a="10" data-score-b="10" data-score-c="40" onchange="updateScores(this)"> 
+                        彻底灵魂剥夺（成为肉便器/共享玩具） 
+                        <span class="score-desc">A+10 | B+10 | C+40</span>
+                    </div>
+                </div>
+
+                <div class="question" id="q4_box">
+                    <h3>4. 你的身体最敏感区？（多选）</h3>
+                    <div class="option">
+                        <input type="checkbox" name="q4_item1" data-score-a="15" data-score-b="0" data-score-c="10" onchange="updateMultiScores(this)"> 
+                        乳头/奶子（揉捏/夹痛/乳夹）
+                        <span class="score-desc">A+15 | B+0 | C+10</span>
+                    </div>
+                    <div class="option">
+                        <input type="checkbox" name="q4_item2" data-score-a="10" data-score-b="10" data-score-c="10" onchange="updateMultiScores(this)"> 
+                        阴蒂/阴唇（夹/抠挖/肿胀）
+                        <span class="score-desc">A+10 | B+10 | C+10</span>
+                    </div>
+                    <div class="option">
+                        <input type="checkbox" name="q4_item3" data-score-a="10" data-score-b="5" data-score-c="25" onchange="updateMultiScores(this)"> 
+                        子宫/阴道深处（插入/射满/痉挛）
+                        <span class="score-desc">A+10 | B+5 | C+25</span>
+                    </div>
+                    <div class="option">
+                        <input type="checkbox" name="q4_item4" data-score-a="20" data-score-b="15" data-score-c="5" onchange="updateMultiScores(this)"> 
+                        臀部/丝袜大腿（拍红/撕裂/跪行摩擦）
+                        <span class="score-desc">A+20 | B+15 | C+5</span>
+                    </div>
+                </div>
+
+                <div class="question" id="q5_box">
+                    <h3>5. 你的羞耻上限？</h3>
+                    <div class="option">
+                        <input type="radio" name="q5" data-score-a="30" data-score-b="15" data-score-c="10" onchange="updateScores(this)"> 
+                        中等（会议真空丝袜、办公室夹玩具） 
+                        <span class="score-desc">A+30 | B+15 | C+10</span>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q5" data-score-a="10" data-score-b="30" data-score-c="20" onchange="updateScores(this)"> 
+                        高（塞跳蛋上课、不露脸公开自慰） 
+                        <span class="score-desc">A+10 | B+30 | C+20</span>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q5" data-score-a="5" data-score-b="5" data-score-c="40" onchange="updateScores(this)"> 
+                        无限（群拍卖骚穴、多人借出） 
+                        <span class="score-desc">A+5 | B+5 | C+40</span>
+                    </div>
+                </div>
+
+                <div class="question" id="q6_box">
+                    <h3>6. 服从度测试：如果主人命令“现在揉阴蒂自慰30秒汇报湿润度”，你会？</h3>
+                    <div class="option">
+                        <input type="radio" name="q6" data-score-a="20" data-score-b="20" data-score-c="20" onchange="updateScores(this)"> 
+                        立刻做+详细描述 
+                        <span class="score-desc">A+20 | B+20 | C+20</span>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q6" data-score-a="15" data-score-b="15" data-score-c="15" onchange="updateScores(this)"> 
+                        犹豫但服从 
+                        <span class="score-desc">A+15 | B+15 | C+15</span>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q6" data-score-a="10" data-score-b="10" data-score-c="35" onchange="updateScores(this)"> 
+                        兴奋求更多、更重 
+                        <span class="score-desc">A+10 | B+10 | C+35</span>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="q6" data-score-a="5" data-score-b="5" data-score-c="5" onchange="updateScores(this)"> 
+                        拒绝
+                        <span class="score-desc">A+5 | B+5 | C+5</span>
+                    </div>
+                </div>
+
+                <div id="resultBox"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function enterQuizPage() {
+            document.getElementById('introPage').style.display = 'none';
+            document.getElementById('quizPage').style.display = 'block';
+        }
+
+        const scoreData = {
+            questionScores: {}, 
+            multiScores: {},
+            total: { a: 0, b: 0, c: 0 },
+            answeredQuestions: new Set()
+        };
+
+        function updateScores(element) {
+            const questionId = element.name;
+            const aScore = parseInt(element.dataset.scoreA || 0);
+            const bScore = parseInt(element.dataset.scoreB || 0);
+            const cScore = parseInt(element.dataset.scoreC || 0);
+
+            // 初始化该题记录
+            if (!scoreData.questionScores[questionId]) {
+                scoreData.questionScores[questionId] = { a: 0, b: 0, c: 0 };
+            }
+
+            // 减去旧分
+            scoreData.total.a -= scoreData.questionScores[questionId].a;
+            scoreData.total.b -= scoreData.questionScores[questionId].b;
+            scoreData.total.c -= scoreData.questionScores[questionId].c;
+
+            // 更新并加上新分
+            scoreData.questionScores[questionId] = { a: aScore, b: bScore, c: cScore };
+            scoreData.total.a += aScore;
+            scoreData.total.b += bScore;
+            scoreData.total.c += cScore;
+
+            scoreData.answeredQuestions.add(questionId);
+            refreshScoreDisplay();
+            highlightSelectedOption(element);
+            checkCompletion();
+        }
+
+        function updateMultiScores(checkbox) {
+            const optionId = checkbox.name;
+            const aScore = parseInt(checkbox.dataset.scoreA || 0);
+            const bScore = parseInt(checkbox.dataset.scoreB || 0);
+            const cScore = parseInt(checkbox.dataset.scoreC || 0);
+
+            if (checkbox.checked) {
+                scoreData.total.a += aScore;
+                scoreData.total.b += bScore;
+                scoreData.total.c += cScore;
+                scoreData.multiScores[optionId] = { a: aScore, b: bScore, c: cScore };
+            } else {
+                scoreData.total.a -= aScore;
+                scoreData.total.b -= bScore;
+                scoreData.total.c -= cScore;
+                delete scoreData.multiScores[optionId];
+            }
+
+            // 只要勾选过就算完成了Q4
+            const q4Options = document.querySelectorAll('input[type="checkbox"]');
+            let q4Done = false;
+            q4Options.forEach(opt => { if(opt.checked) q4Done = true; });
+            if(q4Done) scoreData.answeredQuestions.add('q4');
+
+            refreshScoreDisplay();
+            highlightSelectedOption(checkbox);
+            checkCompletion();
+        }
+
+        function refreshScoreDisplay() {
+            document.getElementById('scoreA').textContent = scoreData.total.a;
+            document.getElementById('scoreB').textContent = scoreData.total.b;
+            document.getElementById('scoreC').textContent = scoreData.total.c;
+            
+            const scoreElements = document.querySelectorAll('.score-value');
+            scoreElements.forEach(el => {
+                el.style.transform = 'scale(1.1)';
+                setTimeout(() => { el.style.transform = 'scale(1)'; }, 100);
+            });
+        }
+
+        function highlightSelectedOption(element) {
+            if (element.type === 'radio') {
+                const allOptions = document.querySelectorAll(`input[name="${element.name}"]`);
+                allOptions.forEach(option => {
+                    option.parentElement.classList.remove('selected');
+                });
+            }
+            element.parentElement.classList.toggle('selected', element.checked);
+        }
+
+        function checkCompletion() {
+            // 检查是否6题都动过（q1,q2,q3,q4,q5,q6）
+            const required = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'];
+            const isFinished = required.every(q => scoreData.answeredQuestions.has(q));
+
+            if (isFinished) {
+                showFinalResult();
+            }
+        }
+
+        function showFinalResult() {
+            const resBox = document.getElementById('resultBox');
+            const { a, b, c } = scoreData.total;
+            
+            let recommend = "";
+            let reason = "";
+            if (a >= b && a >= c) {
+                recommend = "【月影随行】（职场路线）";
+                reason = "最匹配你的女强人伪装与羞耻渴望！";
+            } else if (b >= a && b >= c) {
+                recommend = "【月华补习】（校园路线）";
+                reason = "最匹配你的乖乖女外表与禁忌冲动！";
+            } else {
+                recommend = "【月蚀深渊】（物化路线）";
+                reason = "最匹配你对彻底失权与灵魂剥夺的追求！";
+            }
+
+            resBox.innerHTML = `
+                <p><strong>白月小助手：“小骚货检测完成！你的分数如下：</strong></p>
+                <p>职场分：${a}</p>
+                <p>校园分：${b}</p>
+                <p>物化分：${c}</p>
+                <br>
+                <p><strong>系统推荐（最高分路线）：</strong></p>
+                <p>${recommend} —— ${reason}</p>
+                <br>
+                <p><strong>最终选择（你说了算）：</strong></p>
+                <p>A. 月影随行（职场路线）</p>
+                <p>B. 月华补习（校园路线）</p>
+                <p>C. 月蚀深渊（物化路线）</p>
+                <br>
+            `;
+            resBox.style.display = 'block';
+            resBox.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
